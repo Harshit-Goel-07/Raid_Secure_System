@@ -1,0 +1,18 @@
+Metadata-Version: 2.4
+Name: raid-secure-storage
+Version: 0.1.0
+Summary: Self-Healing Distributed Secure Storage System
+Author: Your Name
+Requires-Python: >=3.11
+Requires-Dist: typer>=0.9.0
+Requires-Dist: rich>=13.7.0
+Requires-Dist: pydantic>=2.5.0
+Requires-Dist: pyyaml>=6.0.1
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4.3; extra == "dev"
+Requires-Dist: pytest-cov>=4.1.0; extra == "dev"
+Dynamic: author
+Dynamic: provides-extra
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary

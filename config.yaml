@@ -1,0 +1,25 @@
+vault:
+  path: "C:/SecureVault"
+  max_capacity_gb: 10
+
+nodes:
+  count: 10
+  prefix: "node_"
+
+chunking:
+  chunk_size_bytes: 1048576
+  replication_factor: 3
+
+integrity:
+  hash_algorithm: "sha256"
+
+metadata:
+  replica_count: 2
+
+healing:
+  auto_heal_enabled: false
+  dry_run: false
+
+logging:
+  level: "INFO"
+  audit_log_path: "C:/SecureVault/audit.log"
