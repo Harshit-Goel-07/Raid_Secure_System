@@ -479,7 +479,4 @@ For issues or questions:
 
 ---
 
-**Self-Healing Distributed Secure Storage System** - Reliable, Fault-Tolerant, Secure
-#   R a i d _ S e c u r e _ S y s t e m 
- 
  
