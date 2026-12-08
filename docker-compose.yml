@@ -1,0 +1,29 @@
+services:
+  raid-vault:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      RAID_ENV: production
+      RAID_VAULT_PATH: /vault
+      RAID_VAULT_PASSPHRASE: ${RAID_VAULT_PASSPHRASE:?Set RAID_VAULT_PASSPHRASE in environment}
+      RAID_JWT_SECRET: ${RAID_JWT_SECRET:?Set RAID_JWT_SECRET in environment}
+    volumes:
+      - vault_data:/vault
+    tmpfs:
+      - /tmp
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+volumes:
+  vault_data:

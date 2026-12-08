@@ -38,7 +38,7 @@ A fault-tolerant, tamper-aware, self-healing secure vault for storing files with
 
 1. **Clone or navigate to project directory**:
 ```bash
-cd c:/Personal/Raid_Secure_System
+cd c:/Personal/RAID_SecureVault
 ```
 
 2. **Set up virtual environment**:
@@ -402,7 +402,7 @@ See `requirements.txt` for full list.
 ## Project Structure
 
 ```
-c:/Personal/Raid_Secure_System/
+c:/Personal/RAID_SecureVault/
 ├── storage/
 │   ├── __init__.py
 │   ├── config.py
@@ -480,5 +480,6 @@ For issues or questions:
 ---
 
 **Self-Healing Distributed Secure Storage System** - Reliable, Fault-Tolerant, Secure
-#   R a i d _ S e c u r e _ S y s t e m  
+#   R a i d _ S e c u r e _ S y s t e m 
+ 
  

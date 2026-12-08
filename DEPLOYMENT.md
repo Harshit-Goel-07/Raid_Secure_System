@@ -48,7 +48,7 @@ pytest-cov>=4.1.0
 
 ### 1. Clone or Download Project
 ```bash
-cd c:/Personal/Raid_Secure_System
+cd c:/Personal/RAID_SecureVault
 ```
 
 ### 2. Create Virtual Environment

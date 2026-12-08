@@ -36,8 +36,8 @@ class Chunker:
         Args:
             chunk_size: Size of each chunk in bytes (default: 1MB).
         """
-        if chunk_size < 1024:
-            raise ValueError("Chunk size must be at least 1024 bytes (1KB)")
+        if chunk_size <= 0:
+            raise ValueError("Chunk size must be a positive integer")
         
         self.chunk_size = chunk_size
     

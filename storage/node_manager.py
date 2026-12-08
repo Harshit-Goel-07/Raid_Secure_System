@@ -78,100 +78,44 @@ class NodeManager:
         return True
     
     def get_node_path(self, node_id: str) -> Path:
-        """
-        Get the full path to a specific node.
-        
-        Args:
-            node_id: Node identifier (e.g., "node_01").
-            
-        Returns:
-            Path object for the node directory.
-            
-        Raises:
-            NodeNotFoundError: If the node doesn't exist.
-        """
+        """Return the directory path for a given node ID."""
         node_path = self.vault_path / node_id
         if not node_path.exists():
             raise NodeNotFoundError(f"Node not found: {node_id}")
         return node_path
     
     def get_all_nodes(self) -> List[str]:
-        """
-        Get a list of all node identifiers.
-        
-        Returns:
-            List of node IDs (e.g., ["node_01", "node_02", ...]).
-        """
-        nodes = []
-        for i in range(1, self.node_count + 1):
-            node_id = f"{self.node_prefix}{i:02d}"
-            nodes.append(node_id)
-        return nodes
+        """Return all configured node IDs."""
+        return [f"{self.node_prefix}{i:02d}" for i in range(1, self.node_count + 1)]
     
     def get_healthy_nodes(self) -> List[str]:
-        """
-        Get a list of nodes that exist and are accessible.
-        
-        Returns:
-            List of healthy node IDs.
-        """
-        healthy = []
-        for node_id in self.get_all_nodes():
-            node_path = self.vault_path / node_id
-            if node_path.exists() and node_path.is_dir():
-                healthy.append(node_id)
-        return healthy
+        """Return node IDs whose directories exist and are accessible."""
+        return [
+            node_id
+            for node_id in self.get_all_nodes()
+            if (self.vault_path / node_id).is_dir()
+        ]
     
     def get_node_count(self) -> int:
-        """
-        Get the total number of configured nodes.
-        
-        Returns:
-            Number of nodes.
-        """
+        """Return total configured node count."""
         return self.node_count
     
     def get_metadata_path(self) -> Path:
-        """
-        Get the path to the metadata directory.
-        
-        Returns:
-            Path to metadata directory.
-        """
+        """Return the metadata directory path."""
         return self.vault_path / "metadata"
     
     def get_files_json_path(self) -> Path:
-        """
-        Get the path to the files.json metadata file.
-        
-        Returns:
-            Path to files.json.
-        """
+        """Return the files.json path."""
         return self.get_metadata_path() / "files.json"
     
     def get_audit_log_path(self) -> Path:
-        """
-        Get the path to the audit log file.
-        
-        Returns:
-            Path to audit.log.
-        """
+        """Return the audit log path."""
         return Path(self.config.logging.audit_log_path)
     
     def get_quarantine_path(self) -> Path:
-        """
-        Get the path to the quarantine directory.
-        
-        Returns:
-            Path to quarantine directory.
-        """
+        """Return the quarantine directory path."""
         return self.vault_path / "quarantine"
     
     def get_snapshots_path(self) -> Path:
-        """
-        Get the path to the snapshots directory.
-        
-        Returns:
-            Path to snapshots directory.
-        """
+        """Return the snapshots directory path."""
         return self.vault_path / "snapshots"

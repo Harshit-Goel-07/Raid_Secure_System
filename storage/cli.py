@@ -720,28 +720,127 @@ def status(
         sys.exit(1)
 
 
-@app.command()
-def simulate_failure(
-    node: Optional[str] = typer.Option(
-        None,
-        "--node",
-        help="Simulate failure of a specific node"
-    ),
-    chunk_id: Optional[str] = typer.Option(
-        None,
-        "--chunk",
-        help="Simulate failure of a specific chunk"
-    )
+@app.command("create-user")
+def create_user(
+    username: str = typer.Argument(..., help="Username"),
+    password: str = typer.Option(..., "--password", "-p", prompt=True, hide_input=True, help="User password (min 8 chars)"),
+    role: str = typer.Option("admin", "--role", "-r", help="Role: admin, operator, or viewer"),
+    config_path: str = typer.Option("config.yaml", "--config", "-c", help="Path to config file"),
 ) -> None:
-    """
-    Simulate a failure for testing purposes.
-    
-    Safely deletes or corrupts data to test self-healing.
-    WARNING: Only use for testing!
-    """
-    console.print("[bold blue]Simulating failure...[/bold blue]")
-    console.print("[yellow]This command will be implemented in Phase 8[/yellow]")
-    console.print("[red]WARNING: Only use for testing![/red]")
+    """Create a local vault user account."""
+    import os
+    from storage.auth import AuthManager, AuthError
+
+    config = get_config(config_path)
+    vault_path = os.environ.get("RAID_VAULT_PATH") or config.vault.path
+    am = AuthManager(
+        db_path=Path(vault_path) / "metadata" / "users.db",
+        token_ttl_minutes=config.security.token_ttl_minutes,
+    )
+    try:
+        am.create_user(username, password, role)
+        console.print(f"[bold green]Created user '{username}' with role '{role}'[/bold green]")
+    except AuthError as exc:
+        console.print(f"[red]Error: {exc}[/red]")
+        sys.exit(1)
+
+
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind host (default localhost)"),
+    port: int = typer.Option(8000, "--port", help="Bind port"),
+    config_path: str = typer.Option("config.yaml", "--config", "-c", help="Path to config file"),
+) -> None:
+    """Start the FastAPI web server and web console."""
+    import uvicorn
+    from storage.api import create_app
+
+    config = get_config(config_path)
+    api_app = create_app(config)
+    console.print(f"[bold green]Starting Raid Secure API at http://{host}:{port}[/bold green]")
+    uvicorn.run(api_app, host=host, port=port)
+
+
+@app.command("verify-logs")
+def verify_logs(
+    config_path: str = typer.Option("config.yaml", "--config", "-c", help="Path to config file"),
+) -> None:
+    """Verify the cryptographic hash chain of audit.log."""
+    from storage.audit_log import AuditLogger
+
+    config = get_config(config_path)
+    logger = AuditLogger(Path(config.logging.audit_log_path))
+    res = logger.verify_chain()
+    if res.valid:
+        console.print(f"[bold green]✓ Audit log chain valid ({res.total_entries} entries)[/bold green]")
+    else:
+        console.print(f"[bold red]✗ Audit log tampered at seq {res.broken_at_seq}: {res.error}[/bold red]")
+        sys.exit(1)
+
+
+@app.command("audit-os")
+def audit_os(
+    harden: bool = typer.Option(False, "--harden", help="Apply least-privilege OS permissions"),
+    config_path: str = typer.Option("config.yaml", "--config", "-c", help="Path to config file"),
+) -> None:
+    """Audit (and optionally harden) OS-level vault permissions."""
+    from storage.os_hardening import audit_vault_permissions, harden_vault_permissions
+
+    config = get_config(config_path)
+    vault_path = Path(config.vault.path)
+    if harden:
+        res = harden_vault_permissions(vault_path)
+        console.print(f"[green]Applied hardening to {len(res['applied'])} path(s).[/green]")
+    report = audit_vault_permissions(vault_path)
+    console.print(f"[bold cyan]OS Hardening Score: {report['score']}% ({report['passed_checks']}/{report['total_checks']})[/bold cyan]")
+    for chk in report["checks"]:
+        mark = "[green]✓[/green]" if chk["passed"] else "[red]✗[/red]"
+        console.print(f"  {mark} {chk['check']}: {chk['detail']}")
+
+
+@app.command()
+def monitor(
+    auto_heal: bool = typer.Option(True, "--auto-heal/--no-auto-heal", help="Auto-heal degraded files"),
+    config_path: str = typer.Option("config.yaml", "--config", "-c", help="Path to config file"),
+) -> None:
+    """Run a monitoring scrub cycle (audit log check + integrity scan + auto-heal)."""
+    from storage.monitor import VaultMonitor
+
+    config = get_config(config_path)
+    mon = VaultMonitor(config)
+    result = mon.run_scrub_cycle(auto_heal=auto_heal)
+    console.print(f"[cyan]Scrub complete:[/cyan] Health={result['vault_health_percentage']:.1f}%, AuditValid={result['audit_chain_valid']}, Alerts={len(result['alerts'])}")
+    for alert in result["alerts"]:
+        console.print(f"  [{alert['severity']}] {alert['type']}: {alert['message']}")
+
+
+@app.command()
+def backup(
+    dest: str = typer.Option("backups", "--dest", "-d", help="Backup destination directory"),
+    config_path: str = typer.Option("config.yaml", "--config", "-c", help="Path to config file"),
+) -> None:
+    """Create a 3-2-1 manifest-verified encrypted vault backup archive."""
+    from storage.monitor import BackupManager
+
+    config = get_config(config_path)
+    mgr = BackupManager(config)
+    archive = mgr.create_backup(Path(dest))
+    console.print(f"[bold green]✓ Backup created: {archive}[/bold green]")
+
+
+@app.command("restore-backup")
+def restore_backup(
+    archive: str = typer.Argument(..., help="Path to backup zip archive"),
+    dest: str = typer.Argument(..., help="Directory to restore vault into"),
+    config_path: str = typer.Option("config.yaml", "--config", "-c", help="Path to config file"),
+) -> None:
+    """Verify SHA-256 manifest and restore a vault backup archive."""
+    from storage.monitor import BackupManager
+
+    config = get_config(config_path)
+    mgr = BackupManager(config)
+    res = mgr.verify_and_restore(Path(archive), Path(dest))
+    console.print(f"[bold green]✓ Restored {res['verified_files']} verified files to {res['restored_to']}[/bold green]")
 
 
 if __name__ == "__main__":

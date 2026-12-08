@@ -290,7 +290,7 @@ File size           10 GB+          Unlimited
 
 ### Installation
 ```bash
-cd c:/Personal/Raid_Secure_System
+cd c:/Personal/RAID_SecureVault
 .\setup_venv.ps1  # or setup_venv.bat
 storage init
 ```

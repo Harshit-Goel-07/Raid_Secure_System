@@ -23,3 +23,16 @@ healing:
 logging:
   level: "INFO"
   audit_log_path: "C:/SecureVault/audit.log"
+
+security:
+  encryption_enabled: true
+  require_passphrase: false
+  max_upload_size_mb: 100
+  rate_limit_per_minute: 120
+  auth_rate_limit_per_minute: 10
+  token_ttl_minutes: 60
+  enforce_os_permissions: true
+
+monitoring:
+  scrub_interval_seconds: 60
+  quarantine_corrupted: true

@@ -6,7 +6,7 @@ Get up and running with the Self-Healing Distributed Secure Storage System in 5 
 
 ### 1. Navigate to project directory
 ```bash
-cd c:/Personal/Raid_Secure_System
+cd c:/Personal/RAID_SecureVault
 ```
 
 ### 2. Set up virtual environment
